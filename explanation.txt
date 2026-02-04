@@ -1,0 +1,8 @@
+Strategy: Stream file line-by-line, grouping edges by (claim_id, status_code). 
+For each group, use DFS with backtracking to find all simple cycles, tracking 
+the longest. Time complexity: O(n) for parsing, O(V*(V+E)!) worst-case for 
+cycle detection per group (NP-hard). Space: O(edges) for groups, O(V) per DFS.
+Pros: Handles large files via streaming, finds optimal solution.
+Cons: Exponential worst-case for dense graphs per claim.
+Future improvements: Parallel processing of groups, early termination when 
+cycle length >= theoretical max, or sampling for approximate solutions.
