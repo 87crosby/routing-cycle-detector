@@ -8,7 +8,7 @@ status_code, and form a closed loop returning to the original system.
 """
 
 import sys
-from collections import defaultdict
+from collections import defaultdict, Counter
 
 
 def find_longest_cycle(edges):
@@ -67,6 +67,12 @@ def main(filepath):
     # Each group contains edges that could potentially form a cycle
     groups = defaultdict(list)
     
+    # Metrics tracking
+    total_hops = 0
+    unique_claims = set()
+    status_code_counts = Counter()
+    system_counts = Counter()
+    
     # Stream the file line by line
     with open(filepath, 'r', encoding='utf-8') as f:
         for line in f:
@@ -80,6 +86,13 @@ def main(filepath):
             
             src, dst, claim_id, status_code = parts
             groups[(claim_id, status_code)].append((src, dst))
+            
+            # Collect metrics
+            total_hops += 1
+            unique_claims.add(claim_id)
+            status_code_counts[status_code] += 1
+            system_counts[src] += 1
+            system_counts[dst] += 1
     
     # Find longest cycle across all groups
     best_claim_id = None
@@ -99,6 +112,29 @@ def main(filepath):
         print(f"{best_claim_id},{best_status_code},{best_length}")
     else:
         print("No cycles found")
+    
+    # Print metrics
+    print("\n" + "=" * 50)
+    print("METRICS")
+    print("=" * 50)
+    
+    # Total Number of Hops
+    print(f"\nTotal Number of Hops: {total_hops:,}")
+    
+    # Average Hops per Claim
+    num_claims = len(unique_claims)
+    avg_hops = total_hops / num_claims if num_claims > 0 else 0
+    print(f"Average Hops per Claim: {avg_hops:.2f}")
+    
+    # Top Claim Status Codes
+    print(f"\nTop Claim Status Codes:")
+    for status_code, count in status_code_counts.most_common(10):
+        print(f"  {status_code}: {count:,} hops")
+    
+    # Most Popular Systems (Nodes)
+    print(f"\nMost Popular Systems (Nodes):")
+    for system, count in system_counts.most_common(10):
+        print(f"  {system}: {count:,} appearances")
 
 
 if __name__ == "__main__":
